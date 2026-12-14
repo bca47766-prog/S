@@ -1,0 +1,2030 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#03050a" />
+  <title>ProCalc</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-black: #03050a;
+      --bg-navy: #080e1f;
+      --bg-deep: #050914;
+      --bg-input: #040813;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --border-subtle: rgba(51, 65, 85, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-black);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) sepia(0.2) saturate(2) hue-rotate(175deg);
+      cursor: pointer;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(3, 5, 10, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 14px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      padding: 1.5px;
+      background: linear-gradient(135deg, #22d3ee, #3b82f6, #a855f7);
+      box-shadow: 0 0 16px -3px rgba(34, 211, 238, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-icon-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 8.5px;
+      background: #070d1d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #67e8f9;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #67e8f9, #93c5fd, #d8b4fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .active-indicator {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .active-indicator strong {
+      color: #67e8f9;
+    }
+
+    /* Main Container */
+    .container {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Neon Gradient Card Wrapper */
+    .neon-wrap {
+      padding: 1.2px;
+      border-radius: 16px;
+    }
+
+    .neon-cyan {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.75), rgba(59, 130, 246, 0.6), rgba(168, 85, 247, 0.75));
+      box-shadow: 0 0 24px -8px rgba(34, 211, 238, 0.3);
+    }
+
+    .neon-blue {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.75), rgba(34, 211, 238, 0.6), rgba(168, 85, 247, 0.75));
+      box-shadow: 0 0 24px -8px rgba(56, 189, 248, 0.28);
+    }
+
+    .neon-purple {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.75), rgba(59, 130, 246, 0.6), rgba(34, 211, 238, 0.75));
+      box-shadow: 0 0 24px -8px rgba(168, 85, 247, 0.3);
+    }
+
+    .neon-pink {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.75), rgba(168, 85, 247, 0.65), rgba(236, 72, 153, 0.75));
+      box-shadow: 0 0 24px -8px rgba(236, 72, 153, 0.28);
+    }
+
+    .neon-danger {
+      background: linear-gradient(135deg, #f43f5e, #f59e0b, #ec4899);
+      box-shadow: 0 0 24px -6px rgba(244, 63, 94, 0.45);
+    }
+
+    .card-body {
+      background: var(--bg-navy);
+      border-radius: 14.8px;
+      padding: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .section-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Inputs & Buttons */
+    .input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 9px 12px;
+      min-height: 40px;
+      font-size: 14px;
+      color: #fff;
+      outline: none;
+      width: 100%;
+    }
+
+    .input:focus {
+      border-color: #22d3ee;
+    }
+
+    .btn {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-cyan {
+      background: linear-gradient(90deg, #06b6d4, #2563eb);
+      color: #fff;
+      box-shadow: 0 0 16px -4px rgba(34, 211, 238, 0.55);
+    }
+
+    .btn-purple {
+      background: linear-gradient(90deg, #9333ea, #db2777);
+      color: #fff;
+      box-shadow: 0 0 14px -3px rgba(192, 38, 211, 0.5);
+    }
+
+    .btn-blue-purple {
+      background: linear-gradient(90deg, #2563eb, #4f46e5, #9333ea);
+      color: #fff;
+      box-shadow: 0 0 18px -3px rgba(99, 102, 241, 0.65);
+    }
+
+    .btn-green-save {
+      width: 100%;
+      min-height: 50px;
+      border-radius: 15px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #022c22;
+      background: linear-gradient(90deg, #10b981, #22c55e, #14b8a6);
+      border: 1px solid rgba(110, 231, 183, 0.65);
+      box-shadow: 0 0 26px -4px rgba(16, 185, 129, 0.65);
+    }
+
+    .btn-rose-soft {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+
+    .btn-dark {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+
+    .icon-btn {
+      min-width: 32px;
+      min-height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .icon-btn:hover {
+      background: rgba(34, 211, 238, 0.15);
+      color: #67e8f9;
+    }
+
+    .icon-btn.del:hover {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+    }
+
+    /* Overall Summary */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--bg-deep);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stat-box.span-2 {
+      grid-column: span 2;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 3px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Members */
+    .member-add-form {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .member-card-wrap {
+      padding: 1.5px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .member-card {
+      background: #070d1c;
+      border-radius: 10.5px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      height: 100%;
+    }
+
+    .member-card.active {
+      background: #0c162d;
+    }
+
+    .member-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .member-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .member-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .member-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    /* Main Responsive Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Calendar */
+    .calendar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .calendar-grid-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(30, 41, 59, 0.9);
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-weekdays, .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-weekdays div {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      height: 40px;
+      border-radius: 10px;
+      background: var(--bg-deep);
+      border: 1px solid rgba(30, 41, 59, 0.8);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+    }
+
+    .cal-day.has-entries {
+      background: rgba(168, 85, 247, 0.14);
+      border-color: rgba(168, 85, 247, 0.35);
+      color: #e9d5ff;
+    }
+
+    .cal-day.today {
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #67e8f9;
+    }
+
+    .cal-day.selected {
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 0 12px -2px rgba(34, 211, 238, 0.65);
+    }
+
+    .cal-dot {
+      font-size: 9px;
+      line-height: 1;
+      color: #34d399;
+      margin-top: 2px;
+    }
+
+    .cal-day.selected .cal-dot {
+      color: #cffafe;
+    }
+
+    /* Amount Section */
+    .amount-input {
+      font-size: 22px;
+      font-weight: 800;
+      min-height: 50px;
+      border-color: rgba(34, 211, 238, 0.4);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .quick-btn {
+      min-height: 42px;
+      border-radius: 11px;
+      background: #050a18;
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      font-weight: 700;
+      font-size: 14px;
+      color: #a5f3fc;
+    }
+
+    .quick-btn.active {
+      background: linear-gradient(90deg, #06b6d4, #2563eb);
+      border-color: rgba(103, 232, 249, 0.6);
+      color: #fff;
+      box-shadow: 0 0 14px -4px rgba(34, 211, 238, 0.6);
+    }
+
+    /* Salary & Result Side-by-Side */
+    .calc-pair {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .salary-wrap {
+      padding: 1.5px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #34d399, #2dd4bf, #06b6d4);
+      box-shadow: 0 0 24px -6px rgba(16, 185, 129, 0.4);
+    }
+
+    .result-wrap {
+      padding: 1.5px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #c084fc, #d946ef, #ec4899);
+      box-shadow: 0 0 24px -6px rgba(192, 38, 211, 0.4);
+    }
+
+    .salary-card {
+      background: #081221;
+      border-radius: 14.5px;
+      padding: 12px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .result-card {
+      background: #0e0b24;
+      border-radius: 14.5px;
+      padding: 12px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .calc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .calc-label-sal {
+      font-size: 13px;
+      font-weight: 800;
+      color: #6ee7b7;
+    }
+
+    .calc-label-res {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f9a8d4;
+    }
+
+    .pct-pill-input {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(4, 9, 20, 0.9);
+      border: 1px solid rgba(100, 116, 139, 0.55);
+      border-radius: 8px;
+      padding: 4px 7px;
+    }
+
+    .pct-pill-input input {
+      width: 48px;
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .calc-amount {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Presets */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .preset-wrap {
+      padding: 1px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.9);
+      cursor: pointer;
+    }
+
+    .preset-wrap.selected {
+      background: linear-gradient(90deg, #22d3ee, #3b82f6, #a855f7);
+      box-shadow: 0 0 14px -4px rgba(34, 211, 238, 0.5);
+    }
+
+    .preset-inner {
+      background: var(--bg-deep);
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .preset-wrap.selected .preset-inner {
+      background: #0b162e;
+    }
+
+    .custom-pct-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(30, 41, 59, 0.85);
+    }
+
+    /* Extra Boxes */
+    .extra-row {
+      background: var(--bg-deep);
+      border: 1px solid rgba(30, 41, 59, 0.9);
+      border-radius: 12px;
+      padding: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .warning-banner {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #fecdd3;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* Entry History */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .entry-row {
+      background: var(--bg-deep);
+      border: 1px solid rgba(30, 41, 59, 0.9);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .entry-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #67e8f9;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      width: 92%;
+      max-width: 420px;
+      padding: 1.5px;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .toast.success {
+      background: linear-gradient(90deg, #34d399, #22d3ee);
+      box-shadow: 0 0 24px -4px rgba(16, 185, 129, 0.55);
+    }
+
+    .toast.error {
+      background: linear-gradient(90deg, #f43f5e, #f59e0b);
+      box-shadow: 0 0 24px -4px rgba(244, 63, 94, 0.55);
+    }
+
+    .toast-inner {
+      background: #070d1d;
+      border-radius: 10.5px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 24px;
+      border-top: 1px solid rgba(30, 41, 59, 0.85);
+      background: #040711;
+      padding: 28px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .footer-line {
+      width: 110px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22d3ee, #a855f7, #ec4899);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.6);
+      margin-bottom: 12px;
+    }
+
+    .footer-text {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #67e8f9, #d8b4fe, #f9a8d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    @media (min-width: 640px) {
+      .summary-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .stat-box.span-2 {
+        grid-column: span 1;
+      }
+      .members-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .presets-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .member-add-form {
+        width: auto;
+      }
+      .footer-text {
+        font-size: 28px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .main-grid {
+        grid-template-columns: 7fr 5fr;
+        align-items: start;
+      }
+      .members-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon"><div class="brand-icon-inner">P</div></div>
+        <span class="brand-title">ProCalc</span>
+      </div>
+      <div class="active-indicator" id="headerActiveInfo"></div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <div class="toast-inner" id="toastText"></div>
+  </div>
+
+  <main class="container">
+    <!-- Overall Summary -->
+    <section class="neon-wrap neon-cyan">
+      <div class="card-body">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Overall Summary</h2>
+            <p class="section-sub">Combined totals across all members and dates</p>
+          </div>
+        </div>
+        <div class="summary-grid" id="overallSummaryGrid"></div>
+      </div>
+    </section>
+
+    <!-- Member Management -->
+    <section class="neon-wrap neon-cyan">
+      <div class="card-body">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Members</h2>
+            <p class="section-sub" id="membersSub"></p>
+          </div>
+          <form class="member-add-form" id="addMemberForm">
+            <input class="input" id="newMemberInput" type="text" maxlength="40" placeholder="New member name..." />
+            <button class="btn btn-cyan" type="submit">+ Add</button>
+          </form>
+        </div>
+        <div class="members-grid" id="membersGrid"></div>
+      </div>
+    </section>
+
+    <!-- Main Calculator + History -->
+    <div class="main-grid" id="calculatorWorkspace">
+      <div class="col-stack">
+        <!-- Calendar -->
+        <section class="neon-wrap neon-blue">
+          <div class="card-body">
+            <div class="section-head" style="margin-bottom: 0;">
+              <div>
+                <div class="section-sub" id="selectedDateMeta">Selected Date</div>
+                <div class="section-title" id="selectedDateLabel"></div>
+              </div>
+              <div class="calendar-controls">
+                <input class="input mono" style="width: auto;" type="date" id="datePicker" />
+                <button class="btn btn-blue-purple" type="button" id="toggleCalBtn">Show Calendar</button>
+              </div>
+            </div>
+            <div class="calendar-grid-box" id="calendarBox" style="display: none;"></div>
+          </div>
+        </section>
+
+        <!-- Entry Amount -->
+        <section class="neon-wrap neon-cyan">
+          <div class="card-body">
+            <div class="section-head">
+              <h2 class="section-title">Entry Amount</h2>
+              <button class="btn btn-rose-soft" type="button" id="clearAmountBtn">Clear</button>
+            </div>
+            <input class="input mono amount-input" id="amountInput" type="text" inputmode="decimal" placeholder="Enter amount (e.g. 10,000)" />
+            <div class="quick-grid">
+              <button class="quick-btn mono" type="button" data-quick="500">500</button>
+              <button class="quick-btn mono" type="button" data-quick="1,000">1,000</button>
+              <button class="quick-btn mono" type="button" data-quick="5,000">5,000</button>
+            </div>
+            <input class="input" id="noteInput" type="text" maxlength="120" placeholder="Optional note..." />
+          </div>
+        </section>
+
+        <!-- Salary and Result Calculation -->
+        <section class="calc-pair">
+          <div class="salary-wrap">
+            <div class="salary-card">
+              <div class="calc-top">
+                <span class="calc-label-sal">SALARY</span>
+                <div class="pct-pill-input">
+                  <input class="mono" id="salaryPctInput" type="text" inputmode="decimal" />
+                  <span style="color:#34d399;font-size:12px;">%</span>
+                </div>
+              </div>
+              <div>
+                <div class="section-sub">Calculated Salary</div>
+                <div class="calc-amount mono" id="salaryCalcDisplay">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-wrap">
+            <div class="result-card">
+              <div class="calc-top">
+                <span class="calc-label-res">RESULT</span>
+                <div class="pct-pill-input">
+                  <input class="mono" id="resultPctInput" type="text" inputmode="decimal" />
+                  <span style="color:#f472b6;font-size:12px;">%</span>
+                </div>
+              </div>
+              <div>
+                <div class="section-sub">Calculated Result</div>
+                <div class="calc-amount mono" id="resultCalcDisplay">0</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Percentage Presets -->
+        <section class="neon-wrap neon-purple">
+          <div class="card-body">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Percentage Presets</h2>
+                <p class="section-sub mono" id="activePctReadout" style="color:#67e8f9;"></p>
+              </div>
+              <button class="btn btn-purple" type="button" id="toggleAddPresetBtn">+ Add Preset</button>
+            </div>
+
+            <form id="addPresetForm" style="display:none; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; padding:10px; background:#050914; border-radius:11px; border:1px solid rgba(168,85,247,0.4);">
+              <span style="font-size:12px;">Salary %:</span>
+              <input class="input mono" id="newPresetSalaryInput" type="number" step="0.01" min="0" max="100" placeholder="e.g. 35" style="width:90px;" />
+              <span class="mono" id="newPresetPreview" style="font-size:12px; color:#94a3b8;">Total = 100%</span>
+              <button class="btn btn-cyan" type="submit">Save Preset</button>
+            </form>
+
+            <div class="presets-grid" id="presetsGrid"></div>
+
+            <form class="custom-pct-row" id="customSalaryForm">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input class="input mono" id="customSalaryInput" type="number" step="0.01" min="0" max="100" placeholder="Custom Salary %" style="width:145px;" />
+                <span class="mono" id="customRemainingPreview" style="font-size:12px; color:#d8b4fe;"></span>
+              </div>
+              <button class="btn btn-cyan" type="submit">Apply %</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Extra Percentage Boxes -->
+        <section class="neon-wrap neon-blue" id="extraBoxesWrap">
+          <div class="card-body">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Extra Percentage Boxes</h2>
+                <p class="section-sub mono" id="totalAllocationStatus"></p>
+              </div>
+              <button class="btn btn-blue-purple" type="button" id="addExtraBoxBtn">+ Add Box</button>
+            </div>
+            <div id="extraWarningBox" class="warning-banner" style="display:none;"></div>
+            <div id="extraBoxesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </section>
+
+        <!-- Green Save Entry Button -->
+        <button class="btn btn-green-save" type="button" id="saveEntryBtn">Save Entry</button>
+      </div>
+
+      <!-- Entry Added History -->
+      <section class="neon-wrap neon-pink">
+        <div class="card-body">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Entry Added</h2>
+              <p class="section-sub" id="historySub"></p>
+            </div>
+            <button class="btn btn-blue-purple" type="button" id="shareBtn">Share</button>
+          </div>
+
+          <div class="summary-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom:12px;" id="dateSummaryGrid"></div>
+          <div class="history-list" id="entryHistoryList"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-line"></div>
+    <p class="footer-text">Created by Samir</p>
+  </footer>
+
+  <!-- Delete Member Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-card neon-wrap neon-danger">
+      <div class="card-body">
+        <h3 class="section-title">Delete Member?</h3>
+        <p class="section-sub" id="confirmModalMsg" style="font-size:13px; margin:10px 0 16px; color:#cbd5e1;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn btn-dark" type="button" id="confirmCancelBtn">Cancel</button>
+          <button class="btn btn-rose-soft" type="button" id="confirmOkBtn">Delete Member</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Saved Entry Modal -->
+  <div class="modal-backdrop" id="editEntryModal">
+    <div class="modal-card neon-wrap neon-cyan">
+      <form class="card-body" id="editEntryForm" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="section-head" style="margin-bottom:0;">
+          <h3 class="section-title">Edit Saved Entry</h3>
+          <button class="icon-btn" type="button" id="closeEditModalBtn">✕</button>
+        </div>
+        <div id="editEntryError" class="warning-banner" style="display:none; margin-bottom:0;"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <div class="section-sub">Amount</div>
+            <input class="input mono" id="editAmount" type="number" step="0.01" min="0" />
+          </div>
+          <div>
+            <div class="section-sub">Date</div>
+            <input class="input mono" id="editDate" type="date" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <div class="section-sub" style="color:#6ee7b7;">Salary %</div>
+            <input class="input mono" id="editSalaryPct" type="number" step="0.01" min="0" max="100" />
+          </div>
+          <div>
+            <div class="section-sub" style="color:#f9a8d4;">Result %</div>
+            <input class="input mono" id="editResultPct" type="number" step="0.01" min="0" max="100" />
+          </div>
+        </div>
+        <div id="editExtraBoxesContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div>
+          <div class="section-sub">Note</div>
+          <input class="input" id="editNote" type="text" maxlength="120" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="btn btn-dark" type="button" id="cancelEditModalBtn">Cancel</button>
+          <button class="btn btn-cyan" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Fallback Preview Modal (No Copy Button) -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal-card neon-wrap neon-blue">
+      <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="section-head" style="margin-bottom:0;">
+          <h3 class="section-title">Share Summary</h3>
+          <button class="icon-btn" type="button" id="closeShareModalBtn">✕</button>
+        </div>
+        <pre id="shareModalContent" class="mono" style="background:#040813; border:1px solid #1e293b; border-radius:11px; padding:12px; font-size:12px; white-space:pre-wrap; max-height:280px; overflow-y:auto;"></pre>
+        <div style="display:flex; justify-content:flex-end;">
+          <button class="btn btn-blue-purple" type="button" id="doneShareModalBtn">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'procalc_html_state_v1';
+      const MEMBER_GRADIENTS = [
+        'linear-gradient(135deg, #22d3ee, #3b82f6)',
+        'linear-gradient(135deg, #a855f7, #ec4899)',
+        'linear-gradient(135deg, #10b981, #06b6d4)',
+        'linear-gradient(135deg, #3b82f6, #8b5cf6)',
+        'linear-gradient(135deg, #f59e0b, #ec4899)'
+      ];
+
+      function round2(n) {
+        return Math.round((n + Number.EPSILON) * 100) / 100;
+      }
+
+      function fmtNum(n) {
+        if (!Number.isFinite(n)) return '0';
+        return round2(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      }
+
+      function fmtPct(n) {
+        if (!Number.isFinite(n)) return '0';
+        return String(round2(n));
+      }
+
+      function formatInputCommas(raw) {
+        const cleaned = String(raw || '').replace(/[^0-9.]/g, '');
+        if (!cleaned) return '';
+        const parts = cleaned.split('.');
+        const intPart = parts[0] ? Number(parts[0]).toLocaleString('en-US') : '0';
+        if (parts.length > 1) {
+          return intPart + '.' + parts.slice(1).join('').slice(0, 2);
+        }
+        return cleaned.endsWith('.') ? intPart + '.' : intPart;
+      }
+
+      function parseAmt(str) {
+        const n = Number(String(str || '').replace(/,/g, '').trim());
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      }
+
+      function todayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function fmtDate(iso) {
+        const parts = (iso || '').split('-').map(Number);
+        if (parts.length !== 3) return iso;
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function defaultPresets() {
+        return [
+          { id: 'p-27-73', salaryPct: 27, resultPct: 73 },
+          { id: 'p-30-70', salaryPct: 30, resultPct: 70 },
+          { id: 'p-25-75', salaryPct: 25, resultPct: 75 }
+        ];
+      }
+
+      function createMember(name, idx) {
+        return {
+          id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name: name.trim(),
+          colorIdx: idx % MEMBER_GRADIENTS.length,
+          salaryPct: 30,
+          resultPct: 70,
+          presets: defaultPresets(),
+          extraBoxes: [],
+          entries: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.members)) {
+              return {
+                members: parsed.members,
+                activeMemberId: parsed.activeMemberId || (parsed.members[0] ? parsed.members[0].id : ''),
+                selectedDate: parsed.selectedDate || todayISO()
+              };
+            }
+          }
+        } catch (e) {}
+        const first = createMember('Member 1', 0);
+        return { members: [first], activeMemberId: first.id, selectedDate: todayISO() };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let amountText = '';
+      let showCalendar = false;
+      let calYear = Number(state.selectedDate.split('-')[0]) || new Date().getFullYear();
+      let calMonth = (Number(state.selectedDate.split('-')[1]) || (new Date().getMonth() + 1)) - 1;
+      let editingMemberId = null;
+      let editingPresetId = null;
+      let pendingDeleteMemberId = null;
+      let editingEntryDraft = null;
+      let lastSavedSig = null;
+      let lastSavedTime = 0;
+      let toastTimer = null;
+
+      function activeMember() {
+        return state.members.find((m) => m.id === state.activeMemberId) || state.members[0] || null;
+      }
+
+      function showToast(type, text) {
+        const el = document.getElementById('toast');
+        const txt = document.getElementById('toastText');
+        el.className = 'toast show ' + type;
+        txt.textContent = text;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.className = 'toast'; }, 3200);
+      }
+
+      function renderAll() {
+        saveState();
+        renderHeader();
+        renderOverallSummary();
+        renderMembers();
+        const m = activeMember();
+        document.getElementById('calculatorWorkspace').style.display = m ? 'grid' : 'none';
+        if (!m) return;
+        renderCalendar();
+        syncInputsFromMember(m);
+        renderPresets(m);
+        renderExtraBoxes(m);
+        updateCalculationsOnly();
+        renderHistory(m);
+      }
+
+      function renderHeader() {
+        const m = activeMember();
+        document.getElementById('headerActiveInfo').innerHTML = m
+          ? 'Active: <strong>' + esc(m.name) + '</strong>'
+          : 'No member selected';
+      }
+
+      function renderOverallSummary() {
+        let amt = 0, sal = 0, res = 0, entries = 0;
+        state.members.forEach((m) => {
+          m.entries.forEach((e) => {
+            amt += e.amount;
+            sal += e.salaryAmount;
+            res += e.resultAmount;
+            entries++;
+          });
+        });
+        document.getElementById('overallSummaryGrid').innerHTML = `
+          <div class="stat-box"><div class="stat-label" style="color:#67e8f9;">Overall Total Amount</div><div class="stat-value mono">${fmtNum(amt)}</div></div>
+          <div class="stat-box"><div class="stat-label" style="color:#6ee7b7;">Overall Total Salary</div><div class="stat-value mono" style="color:#a7f3d0;">${fmtNum(sal)}</div></div>
+          <div class="stat-box"><div class="stat-label" style="color:#f9a8d4;">Overall Total Result</div><div class="stat-value mono" style="color:#fbcfe8;">${fmtNum(res)}</div></div>
+          <div class="stat-box"><div class="stat-label" style="color:#93c5fd;">Total Members</div><div class="stat-value mono">${state.members.length}</div></div>
+          <div class="stat-box span-2"><div class="stat-label" style="color:#d8b4fe;">Total Entries</div><div class="stat-value mono">${entries}</div></div>
+        `;
+      }
+
+      function renderMembers() {
+        document.getElementById('membersSub').textContent = state.members.length + ' member(s) · Tap a card to open';
+        const grid = document.getElementById('membersGrid');
+        if (state.members.length === 0) {
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:16px;color:#94a3b8;font-size:13px;">No members yet. Add one above.</div>';
+          return;
+        }
+        grid.innerHTML = state.members.map((m) => {
+          const isAct = activeMember() && activeMember().id === m.id;
+          const total = m.entries.reduce((s, e) => s + e.amount, 0);
+          const bg = isAct ? MEMBER_GRADIENTS[m.colorIdx || 0] : 'rgba(51, 65, 85, 0.55)';
+          if (editingMemberId === m.id) {
+            return `
+              <div class="member-card-wrap" style="background:${MEMBER_GRADIENTS[m.colorIdx || 0]};">
+                <form class="member-card active rename-form" data-id="${m.id}">
+                  <input class="input rename-input" value="${esc(m.name)}" maxlength="40" style="min-height:34px;padding:4px 8px;font-size:12px;" />
+                  <div style="display:flex;gap:6px;justify-content:flex-end;">
+                    <button type="submit" class="btn btn-cyan" style="min-height:30px;padding:4px 10px;">Save</button>
+                    <button type="button" class="btn btn-dark cancel-rename" style="min-height:30px;padding:4px 10px;">Cancel</button>
+                  </div>
+                </form>
+              </div>`;
+          }
+          return `
+            <div class="member-card-wrap" data-select-member="${m.id}" style="background:${bg};">
+              <div class="member-card ${isAct ? 'active' : ''}">
+                <div class="member-top">
+                  <div style="min-width:0;flex:1;">
+                    <div class="member-name">${esc(m.name)}</div>
+                    <div class="member-meta mono">${m.entries.length} entries · ${fmtNum(total)}</div>
+                  </div>
+                  <div style="display:flex;gap:2px;">
+                    <button type="button" class="icon-btn edit-member-btn" data-id="${m.id}" title="Rename">✎</button>
+                    <button type="button" class="icon-btn del delete-member-btn" data-id="${m.id}" title="Delete">🗑</button>
+                  </div>
+                </div>
+                <div class="member-foot">
+                  <span style="color:${isAct ? '#67e8f9' : '#64748b'};font-weight:600;">${isAct ? 'Active' : 'Tap to open'}</span>
+                  <span class="mono">${fmtPct(m.salaryPct)}% / ${fmtPct(m.resultPct)}%</span>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function renderCalendar() {
+        const m = activeMember();
+        const count = m ? m.entries.filter((e) => e.date === state.selectedDate).length : 0;
+        document.getElementById('selectedDateMeta').textContent = 'Selected Date · ' + count + ' ' + (count === 1 ? 'entry' : 'entries');
+        document.getElementById('selectedDateLabel').textContent = fmtDate(state.selectedDate);
+        document.getElementById('datePicker').value = state.selectedDate;
+        document.getElementById('toggleCalBtn').textContent = showCalendar ? 'Hide Calendar' : 'Show Calendar';
+
+        const box = document.getElementById('calendarBox');
+        box.style.display = showCalendar ? 'block' : 'none';
+        if (!showCalendar) return;
+
+        const dateCounts = {};
+        if (m) m.entries.forEach((e) => { dateCounts[e.date] = (dateCounts[e.date] || 0) + 1; });
+
+        const monthLabel = new Date(calYear, calMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const firstDay = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const tISO = todayISO();
+
+        let daysHtml = '';
+        for (let i = 0; i < firstDay; i++) daysHtml += '<div></div>';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          const c = dateCounts[iso] || 0;
+          const cls = ['cal-day'];
+          if (iso === state.selectedDate) cls.push('selected');
+          else if (iso === tISO) cls.push('today');
+          else if (c > 0) cls.push('has-entries');
+          daysHtml += `<button type="button" class="${cls.join(' ')}" data-cal-date="${iso}"><span>${d}</span>${c > 0 ? `<span class="cal-dot">${c}</span>` : ''}</button>`;
+        }
+
+        box.innerHTML = `
+          <div class="cal-header">
+            <button type="button" class="btn btn-dark" id="calPrevBtn" style="min-height:34px;padding:4px 12px;">◀</button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="font-size:14px;">${monthLabel}</strong>
+              ${state.selectedDate !== tISO ? '<button type="button" class="btn btn-cyan" id="calTodayBtn" style="min-height:28px;padding:2px 8px;font-size:11px;">Today</button>' : ''}
+            </div>
+            <button type="button" class="btn btn-dark" id="calNextBtn" style="min-height:34px;padding:4px 12px;">▶</button>
+          </div>
+          <div class="cal-weekdays"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+          <div class="cal-days">${daysHtml}</div>`;
+      }
+
+      function syncInputsFromMember(m) {
+        const salEl = document.getElementById('salaryPctInput');
+        const resEl = document.getElementById('resultPctInput');
+        if (document.activeElement !== salEl) salEl.value = fmtPct(m.salaryPct);
+        if (document.activeElement !== resEl) resEl.value = fmtPct(m.resultPct);
+      }
+
+      function updateCalculationsOnly() {
+        const m = activeMember();
+        if (!m) return;
+        const amt = parseAmt(amountText);
+        document.getElementById('salaryCalcDisplay').textContent = fmtNum((amt * m.salaryPct) / 100);
+        document.getElementById('resultCalcDisplay').textContent = fmtNum((amt * m.resultPct) / 100);
+        document.getElementById('activePctReadout').textContent = 'Active: ' + fmtPct(m.salaryPct) + '% Salary / ' + fmtPct(m.resultPct) + '% Result';
+
+        m.extraBoxes.forEach((b) => {
+          const disp = document.querySelector('[data-extra-amt="' + b.id + '"]');
+          if (disp) disp.textContent = fmtNum((amt * b.percentage) / 100);
+        });
+
+        const extrasSum = round2(m.extraBoxes.reduce((s, b) => s + b.percentage, 0));
+        const totalPct = round2(m.salaryPct + m.resultPct + extrasSum);
+        const valid = Math.abs(totalPct - 100) < 0.01 && m.extraBoxes.every((b) => b.percentage >= 0 && b.percentage <= 100);
+
+        const wrap = document.getElementById('extraBoxesWrap');
+        wrap.className = 'neon-wrap ' + (valid ? 'neon-blue' : 'neon-danger');
+        const statusEl = document.getElementById('totalAllocationStatus');
+        statusEl.style.color = valid ? '#6ee7b7' : '#fda4af';
+        statusEl.textContent = valid ? 'Total: ' + fmtPct(totalPct) + '%' : 'Total: ' + fmtPct(totalPct) + '% (Must be 100%)';
+
+        const warn = document.getElementById('extraWarningBox');
+        if (valid) {
+          warn.style.display = 'none';
+        } else {
+          warn.style.display = 'flex';
+          const rem = round2(100 - m.salaryPct - extrasSum);
+          warn.innerHTML = `<span>Allocation is ${fmtPct(totalPct)}%. Must equal 100%.</span>${
+            rem >= 0 ? `<button type="button" class="btn btn-cyan" id="autoBalanceBtn" style="min-height:30px;padding:4px 10px;">Set Result to ${fmtPct(rem)}%</button>` : ''
+          }`;
+        }
+
+        document.querySelectorAll('.quick-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.quick === amountText);
+        });
+      }
+
+      function renderPresets(m) {
+        const grid = document.getElementById('presetsGrid');
+        if (m.presets.length === 0) {
+          grid.innerHTML = '<div style="grid-column:1/-1;font-size:12px;color:#94a3b8;">No presets saved.</div>';
+          return;
+        }
+        grid.innerHTML = m.presets.map((p) => {
+          const sel = Math.abs(m.salaryPct - p.salaryPct) < 0.001 && Math.abs(m.resultPct - p.resultPct) < 0.001;
+          if (editingPresetId === p.id) {
+            return `
+              <form class="preset-wrap selected edit-preset-form" data-id="${p.id}" style="padding:8px;background:#050914;border:1px solid #22d3ee;">
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <input class="input mono edit-preset-input" type="number" step="0.01" min="0" max="100" value="${p.salaryPct}" style="min-height:30px;padding:2px 6px;font-size:12px;width:64px;" />
+                  <button type="submit" class="icon-btn" style="color:#6ee7b7;">✓</button>
+                  <button type="button" class="icon-btn cancel-preset-edit">✕</button>
+                </div>
+              </form>`;
+          }
+          return `
+            <div class="preset-wrap ${sel ? 'selected' : ''}" data-select-preset="${p.id}">
+              <div class="preset-inner">
+                <div>
+                  <div class="mono" style="font-size:13px;font-weight:700;color:#fff;">${fmtPct(p.salaryPct)}% / ${fmtPct(p.resultPct)}%</div>
+                  <div style="font-size:10px;color:#94a3b8;">${sel ? 'Selected' : 'Tap to apply'}</div>
+                </div>
+                <div style="display:flex;">
+                  <button type="button" class="icon-btn edit-preset-btn" data-id="${p.id}" title="Edit">✎</button>
+                  <button type="button" class="icon-btn del delete-preset-btn" data-id="${p.id}" title="Delete">🗑</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function renderExtraBoxes(m) {
+        const list = document.getElementById('extraBoxesList');
+        if (m.extraBoxes.length === 0) {
+          list.innerHTML = '<p style="font-size:12px;color:#94a3b8;">No extra boxes added. Click Add Box to split custom allocations.</p>';
+          return;
+        }
+        const amt = parseAmt(amountText);
+        list.innerHTML = m.extraBoxes.map((b, i) => `
+          <div class="extra-row">
+            <input class="input extra-name-input" data-id="${b.id}" value="${esc(b.name)}" placeholder="Box ${i + 1}" maxlength="30" style="flex:1;min-width:120px;min-height:36px;" />
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input class="input mono extra-pct-input" data-id="${b.id}" type="number" step="0.01" min="0" max="100" value="${b.percentage === 0 ? '' : b.percentage}" placeholder="0" style="width:76px;min-height:36px;text-align:right;" />
+              <span style="color:#d8b4fe;font-size:12px;">%</span>
+              <span class="mono" data-extra-amt="${b.id}" style="min-width:74px;text-align:right;font-size:13px;font-weight:700;color:#67e8f9;">${fmtNum((amt * b.percentage) / 100)}</span>
+              <button type="button" class="icon-btn del remove-extra-btn" data-id="${b.id}" title="Remove">🗑</button>
+            </div>
+          </div>`).join('');
+      }
+
+      function renderHistory(m) {
+        const entries = m.entries.filter((e) => e.date === state.selectedDate);
+        document.getElementById('historySub').textContent = m.name + ' · ' + fmtDate(state.selectedDate);
+
+        const totAmt = entries.reduce((s, e) => s + e.amount, 0);
+        const totSal = entries.reduce((s, e) => s + e.salaryAmount, 0);
+        const totRes = entries.reduce((s, e) => s + e.resultAmount, 0);
+
+        document.getElementById('dateSummaryGrid').innerHTML = `
+          <div class="stat-box"><div class="stat-label">Saved Entries</div><div class="stat-value mono">${entries.length}</div></div>
+          <div class="stat-box"><div class="stat-label" style="color:#67e8f9;">Total Amount</div><div class="stat-value mono" style="color:#a5f3fc;">${fmtNum(totAmt)}</div></div>
+          <div class="stat-box"><div class="stat-label" style="color:#6ee7b7;">Total Salary</div><div class="stat-value mono" style="color:#a7f3d0;">${fmtNum(totSal)}</div></div>
+          <div class="stat-box"><div class="stat-label" style="color:#f9a8d4;">Total Result</div><div class="stat-value mono" style="color:#fbcfe8;">${fmtNum(totRes)}</div></div>
+        `;
+
+        const list = document.getElementById('entryHistoryList');
+        if (entries.length === 0) {
+          list.innerHTML = '<div style="text-align:center;padding:24px;border:1px dashed #1e293b;border-radius:12px;color:#94a3b8;font-size:13px;">No entries for this date.</div>';
+          return;
+        }
+        list.innerHTML = entries.map((e, idx) => `
+          <div class="entry-row">
+            <div style="display:flex;gap:10px;min-width:0;flex:1;">
+              <div class="entry-num mono">${idx + 1}</div>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+                  <span class="mono" style="font-size:17px;font-weight:800;color:#fff;">${fmtNum(e.amount)}</span>
+                  <span class="mono" style="font-size:11px;color:#64748b;">${esc(e.date)}</span>
+                </div>
+                <div class="mono" style="font-size:12px;margin-top:4px;display:flex;flex-wrap:wrap;gap:10px;">
+                  <span style="color:#6ee7b7;">Salary ${fmtPct(e.salaryPct)}%: ${fmtNum(e.salaryAmount)}</span>
+                  <span style="color:#f9a8d4;">Result ${fmtPct(e.resultPct)}%: ${fmtNum(e.resultAmount)}</span>
+                </div>
+                ${e.extraBoxes && e.extraBoxes.length ? `<div class="mono" style="font-size:11px;color:#67e8f9;margin-top:3px;display:flex;flex-wrap:wrap;gap:8px;">${e.extraBoxes.map((b) => `${esc(b.name)} ${fmtPct(b.percentage)}%: ${fmtNum(b.amount)}`).join(' · ')}</div>` : ''}
+                ${e.note ? `<div style="font-size:12px;color:#cbd5e1;margin-top:4px;word-break:break-word;">Note: ${esc(e.note)}</div>` : ''}
+              </div>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="icon-btn edit-entry-btn" data-id="${e.id}" title="Edit">✎</button>
+              <button type="button" class="icon-btn del remove-entry-btn" data-id="${e.id}" title="Remove Entry">🗑</button>
+            </div>
+          </div>`).join('');
+      }
+
+      // Event Listeners
+      document.getElementById('addMemberForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('newMemberInput');
+        const name = inp.value.trim();
+        if (!name) return;
+        const m = createMember(name, state.members.length);
+        state.members.push(m);
+        state.activeMemberId = m.id;
+        inp.value = '';
+        showToast('success', 'Member "' + m.name + '" added.');
+        renderAll();
+      });
+
+      document.getElementById('membersGrid').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.edit-member-btn');
+        if (editBtn) {
+          e.stopPropagation();
+          editingMemberId = editBtn.dataset.id;
+          renderMembers();
+          return;
+        }
+        const delBtn = e.target.closest('.delete-member-btn');
+        if (delBtn) {
+          e.stopPropagation();
+          pendingDeleteMemberId = delBtn.dataset.id;
+          const m = state.members.find((x) => x.id === pendingDeleteMemberId);
+          if (m) {
+            document.getElementById('confirmModalMsg').textContent = 'Delete "' + m.name + '" and all ' + m.entries.length + ' saved entries?';
+            document.getElementById('confirmModal').classList.add('open');
+          }
+          return;
+        }
+        if (e.target.closest('.cancel-rename')) {
+          e.stopPropagation();
+          editingMemberId = null;
+          renderMembers();
+          return;
+        }
+        const card = e.target.closest('[data-select-member]');
+        if (card) {
+          state.activeMemberId = card.dataset.selectMember;
+          renderAll();
+        }
+      });
+
+      document.getElementById('membersGrid').addEventListener('submit', (e) => {
+        const form = e.target.closest('.rename-form');
+        if (!form) return;
+        e.preventDefault();
+        const val = form.querySelector('.rename-input').value.trim();
+        if (val) {
+          const m = state.members.find((x) => x.id === form.dataset.id);
+          if (m) m.name = val;
+          showToast('success', 'Member renamed.');
+        }
+        editingMemberId = null;
+        renderAll();
+      });
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        pendingDeleteMemberId = null;
+        document.getElementById('confirmModal').classList.remove('open');
+      });
+
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        if (pendingDeleteMemberId) {
+          state.members = state.members.filter((m) => m.id !== pendingDeleteMemberId);
+          if (state.activeMemberId === pendingDeleteMemberId) {
+            state.activeMemberId = state.members[0] ? state.members[0].id : '';
+          }
+          pendingDeleteMemberId = null;
+          showToast('success', 'Member deleted.');
+        }
+        document.getElementById('confirmModal').classList.remove('open');
+        renderAll();
+      });
+
+      // Calendar events
+      document.getElementById('datePicker').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.selectedDate = e.target.value;
+        const p = e.target.value.split('-').map(Number);
+        calYear = p[0];
+        calMonth = p[1] - 1;
+        renderAll();
+      });
+
+      document.getElementById('toggleCalBtn').addEventListener('click', () => {
+        showCalendar = !showCalendar;
+        renderCalendar();
+      });
+
+      document.getElementById('calendarBox').addEventListener('click', (e) => {
+        if (e.target.closest('#calPrevBtn')) {
+          if (calMonth === 0) { calYear--; calMonth = 11; } else { calMonth--; }
+          renderCalendar();
+        } else if (e.target.closest('#calNextBtn')) {
+          if (calMonth === 11) { calYear++; calMonth = 0; } else { calMonth++; }
+          renderCalendar();
+        } else if (e.target.closest('#calTodayBtn')) {
+          state.selectedDate = todayISO();
+          const p = state.selectedDate.split('-').map(Number);
+          calYear = p[0]; calMonth = p[1] - 1;
+          renderAll();
+        } else if (e.target.closest('[data-cal-date]')) {
+          state.selectedDate = e.target.closest('[data-cal-date]').dataset.calDate;
+          renderAll();
+        }
+      });
+
+      // Amount events
+      document.getElementById('amountInput').addEventListener('input', (e) => {
+        amountText = formatInputCommas(e.target.value);
+        e.target.value = amountText;
+        updateCalculationsOnly();
+      });
+
+      document.querySelectorAll('.quick-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          amountText = btn.dataset.quick;
+          document.getElementById('amountInput').value = amountText;
+          updateCalculationsOnly();
+        });
+      });
+
+      document.getElementById('clearAmountBtn').addEventListener('click', () => {
+        amountText = '';
+        document.getElementById('amountInput').value = '';
+        document.getElementById('noteInput').value = '';
+        updateCalculationsOnly();
+      });
+
+      // Salary / Result live percentage inputs
+      document.getElementById('salaryPctInput').addEventListener('input', (e) => {
+        const m = activeMember();
+        if (!m) return;
+        const clean = e.target.value.replace(/[^0-9.]/g, '');
+        const num = clean === '' || clean === '.' ? 0 : Math.min(100, Math.max(0, round2(Number(clean) || 0)));
+        const extrasSum = round2(m.extraBoxes.reduce((s, b) => s + b.percentage, 0));
+        m.salaryPct = num;
+        m.resultPct = Math.max(0, round2(100 - num - extrasSum));
+        document.getElementById('resultPctInput').value = fmtPct(m.resultPct);
+        saveState();
+        updateCalculationsOnly();
+        renderPresets(m);
+      });
+
+      document.getElementById('resultPctInput').addEventListener('input', (e) => {
+        const m = activeMember();
+        if (!m) return;
+        const clean = e.target.value.replace(/[^0-9.]/g, '');
+        const num = clean === '' || clean === '.' ? 0 : Math.min(100, Math.max(0, round2(Number(clean) || 0)));
+        const extrasSum = round2(m.extraBoxes.reduce((s, b) => s + b.percentage, 0));
+        m.resultPct = num;
+        m.salaryPct = Math.max(0, round2(100 - num - extrasSum));
+        document.getElementById('salaryPctInput').value = fmtPct(m.salaryPct);
+        saveState();
+        updateCalculationsOnly();
+        renderPresets(m);
+      });
+
+      // Presets events
+      document.getElementById('toggleAddPresetBtn').addEventListener('click', () => {
+        const f = document.getElementById('addPresetForm');
+        f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+      });
+
+      document.getElementById('newPresetSalaryInput').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        document.getElementById('newPresetPreview').textContent =
+          e.target.value !== '' && Number.isFinite(v) && v >= 0 && v <= 100
+            ? '-> Result: ' + fmtPct(100 - round2(v)) + '%'
+            : 'Total = 100%';
+      });
+
+      document.getElementById('addPresetForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const m = activeMember();
+        if (!m) return;
+        const v = Number(document.getElementById('newPresetSalaryInput').value);
+        if (!Number.isFinite(v) || v < 0 || v > 100) return;
+        const s = round2(v);
+        const r = round2(100 - s);
+        m.presets.push({ id: 'p-' + Date.now(), salaryPct: s, resultPct: r });
+        m.salaryPct = s;
+        m.resultPct = r;
+        document.getElementById('newPresetSalaryInput').value = '';
+        document.getElementById('addPresetForm').style.display = 'none';
+        showToast('success', 'Preset ' + fmtPct(s) + '% / ' + fmtPct(r) + '% saved.');
+        renderAll();
+      });
+
+      document.getElementById('presetsGrid').addEventListener('click', (e) => {
+        const m = activeMember();
+        if (!m) return;
+        if (e.target.closest('.edit-preset-btn')) {
+          e.stopPropagation();
+          editingPresetId = e.target.closest('.edit-preset-btn').dataset.id;
+          renderPresets(m);
+          return;
+        }
+        if (e.target.closest('.delete-preset-btn')) {
+          e.stopPropagation();
+          const id = e.target.closest('.delete-preset-btn').dataset.id;
+          m.presets = m.presets.filter((p) => p.id !== id);
+          showToast('success', 'Preset deleted.');
+          renderAll();
+          return;
+        }
+        if (e.target.closest('.cancel-preset-edit')) {
+          editingPresetId = null;
+          renderPresets(m);
+          return;
+        }
+        const card = e.target.closest('[data-select-preset]');
+        if (card) {
+          const p = m.presets.find((x) => x.id === card.dataset.selectPreset);
+          if (p) {
+            m.salaryPct = p.salaryPct;
+            m.resultPct = p.resultPct;
+            renderAll();
+          }
+        }
+      });
+
+      document.getElementById('presetsGrid').addEventListener('submit', (e) => {
+        const form = e.target.closest('.edit-preset-form');
+        if (!form) return;
+        e.preventDefault();
+        const m = activeMember();
+        const v = Number(form.querySelector('.edit-preset-input').value);
+        if (m && Number.isFinite(v) && v >= 0 && v <= 100) {
+          const p = m.presets.find((x) => x.id === form.dataset.id);
+          if (p) {
+            p.salaryPct = round2(v);
+            p.resultPct = round2(100 - p.salaryPct);
+          }
+        }
+        editingPresetId = null;
+        renderAll();
+      });
+
+      document.getElementById('customSalaryInput').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        const m = activeMember();
+        const extrasSum = m ? round2(m.extraBoxes.reduce((s, b) => s + b.percentage, 0)) : 0;
+        document.getElementById('customRemainingPreview').textContent =
+          e.target.value !== '' && Number.isFinite(v) && v >= 0 && v <= 100
+            ? 'Result: ' + fmtPct(Math.max(0, round2(100 - round2(v) - extrasSum))) + '%'
+            : '';
+      });
+
+      document.getElementById('customSalaryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const m = activeMember();
+        const inp = document.getElementById('customSalaryInput');
+        const v = Number(inp.value);
+        if (!m || inp.value === '' || !Number.isFinite(v)) return;
+        const extrasSum = round2(m.extraBoxes.reduce((s, b) => s + b.percentage, 0));
+        const s = Math.min(Math.max(0, round2(100 - extrasSum)), Math.max(0, round2(v)));
+        m.salaryPct = s;
+        m.resultPct = Math.max(0, round2(100 - s - extrasSum));
+        inp.value = '';
+        document.getElementById('customRemainingPreview').textContent = '';
+        renderAll();
+      });
+
+      // Extra boxes events
+      document.getElementById('addExtraBoxBtn').addEventListener('click', () => {
+        const m = activeMember();
+        if (!m) return;
+        m.extraBoxes.push({
+          id: 'box-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          name: 'Box ' + (m.extraBoxes.length + 1),
+          percentage: 0
+        });
+        renderAll();
+      });
+
+      document.getElementById('extraBoxesList').addEventListener('input', (e) => {
+        const m = activeMember();
+        if (!m) return;
+        const id = e.target.dataset.id;
+        const box = m.extraBoxes.find((b) => b.id === id);
+        if (!box) return;
+        if (e.target.classList.contains('extra-name-input')) {
+          box.name = e.target.value;
+          saveState();
+        } else if (e.target.classList.contains('extra-pct-input')) {
+          const val = e.target.value === '' ? 0 : Math.min(100, Math.max(0, round2(Number(e.target.value) || 0)));
+          box.percentage = val;
+          saveState();
+          updateCalculationsOnly();
+        }
+      });
+
+      document.getElementById('extraBoxesList').addEventListener('click', (e) => {
+        const btn = e.target.closest('.remove-extra-btn');
+        if (!btn) return;
+        const m = activeMember();
+        if (!m) return;
+        m.extraBoxes = m.extraBoxes.filter((b) => b.id !== btn.dataset.id);
+        const extrasSum = round2(m.extraBoxes.reduce((s, b) => s + b.percentage, 0));
+        m.resultPct = Math.max(0, round2(100 - m.salaryPct - extrasSum));
+        renderAll();
+      });
+
+      document.getElementById('extraWarningBox').addEventListener('click', (e) => {
+        if (!e.target.closest('#autoBalanceBtn')) return;
+        const m = activeMember();
+        if (!m) return;
+        const extrasSum = round2(m.extraBoxes.reduce((s, b) => s + b.percentage, 0));
+        const rem = round2(100 - m.salaryPct - extrasSum);
+        if (rem >= 0) {
+          m.resultPct = rem;
+          renderAll();
+        }
+      });
+
+      // Save Entry
+      document.getElementById('saveEntryBtn').addEventListener('click', () => {
+        const m = activeMember();
+        if (!m) return;
+        const amt = parseAmt(amountText);
+        if (!Number.isFinite(amt) || amt <= 0) {
+          showToast('error', 'Please enter a valid amount greater than 0.');
+          return;
+        }
+        const extrasSum = round2(m.extraBoxes.reduce((s, b) => s + b.percentage, 0));
+        const totalPct = round2(m.salaryPct + m.resultPct + extrasSum);
+        if (Math.abs(totalPct - 100) > 0.01) {
+          showToast('error', 'Total percentage is ' + fmtPct(totalPct) + '%. Must equal 100%.');
+          return;
+        }
+        const note = document.getElementById('noteInput').value.trim();
+        const sig = [m.id, state.selectedDate, amt, m.salaryPct, m.resultPct, note, JSON.stringify(m.extraBoxes)].join('|');
+        const now = Date.now();
+        if (lastSavedSig === sig && now - lastSavedTime < 3500) {
+          showToast('error', 'Duplicate entry prevented.');
+          return;
+        }
+        lastSavedSig = sig;
+        lastSavedTime = now;
+
+        m.entries.push({
+          id: 'e-' + now + '-' + Math.random().toString(36).slice(2, 6),
+          date: state.selectedDate,
+          amount: round2(amt),
+          salaryPct: m.salaryPct,
+          salaryAmount: round2((amt * m.salaryPct) / 100),
+          resultPct: m.resultPct,
+          resultAmount: round2((amt * m.resultPct) / 100),
+          extraBoxes: m.extraBoxes.map((b) => ({
+            id: b.id,
+            name: b.name.trim() || 'Extra',
+            percentage: b.percentage,
+            amount: round2((amt * b.percentage) / 100)
+          })),
+          note
+        });
+        document.getElementById('noteInput').value = '';
+        showToast('success', 'Entry saved for ' + m.name + '.');
+        renderAll();
+      });
+
+      // Entry History Edit & Remove
+      document.getElementById('entryHistoryList').addEventListener('click', (e) => {
+        const m = activeMember();
+        if (!m) return;
+        const remBtn = e.target.closest('.remove-entry-btn');
+        if (remBtn) {
+          m.entries = m.entries.filter((x) => x.id !== remBtn.dataset.id);
+          showToast('success', 'Entry removed.');
+          renderAll();
+          return;
+        }
+        const edBtn = e.target.closest('.edit-entry-btn');
+        if (edBtn) {
+          const entry = m.entries.find((x) => x.id === edBtn.dataset.id);
+          if (!entry) return;
+          editingEntryDraft = JSON.parse(JSON.stringify(entry));
+          document.getElementById('editAmount').value = editingEntryDraft.amount;
+          document.getElementById('editDate').value = editingEntryDraft.date;
+          document.getElementById('editSalaryPct').value = editingEntryDraft.salaryPct;
+          document.getElementById('editResultPct').value = editingEntryDraft.resultPct;
+          document.getElementById('editNote').value = editingEntryDraft.note || '';
+          document.getElementById('editEntryError').style.display = 'none';
+          document.getElementById('editExtraBoxesContainer').innerHTML = (editingEntryDraft.extraBoxes || []).map((b, i) => `
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input class="input edit-ex-name" data-idx="${i}" value="${esc(b.name)}" style="flex:1;min-height:34px;" />
+              <input class="input mono edit-ex-pct" data-idx="${i}" type="number" step="0.01" min="0" max="100" value="${b.percentage}" style="width:80px;min-height:34px;text-align:right;" />
+              <span style="font-size:12px;">%</span>
+            </div>`).join('');
+          document.getElementById('editEntryModal').classList.add('open');
+        }
+      });
+
+      document.getElementById('editEntryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const m = activeMember();
+        if (!m || !editingEntryDraft) return;
+        const amt = Number(document.getElementById('editAmount').value);
+        const dt = document.getElementById('editDate').value;
+        const salP = round2(Number(document.getElementById('editSalaryPct').value) || 0);
+        const resP = round2(Number(document.getElementById('editResultPct').value) || 0);
+        const note = document.getElementById('editNote').value.trim();
+
+        const extraBoxes = (editingEntryDraft.extraBoxes || []).map((b, i) => {
+          const nameEl = document.querySelector('.edit-ex-name[data-idx="' + i + '"]');
+          const pctEl = document.querySelector('.edit-ex-pct[data-idx="' + i + '"]');
+          const p = round2(Number(pctEl ? pctEl.value : b.percentage) || 0);
+          return {
+            id: b.id,
+            name: (nameEl ? nameEl.value.trim() : b.name) || 'Extra',
+            percentage: p,
+            amount: round2((amt * p) / 100)
+          };
+        });
+
+        const extrasSum = round2(extraBoxes.reduce((s, b) => s + b.percentage, 0));
+        const totalPct = round2(salP + resP + extrasSum);
+        const errEl = document.getElementById('editEntryError');
+        if (!Number.isFinite(amt) || amt <= 0) {
+          errEl.textContent = 'Amount must be greater than 0.';
+          errEl.style.display = 'block';
+          return;
+        }
+        if (Math.abs(totalPct - 100) > 0.01) {
+          errEl.textContent = 'Total percentage is ' + fmtPct(totalPct) + '%. Must equal 100%.';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        const idx = m.entries.findIndex((x) => x.id === editingEntryDraft.id);
+        if (idx !== -1) {
+          m.entries[idx] = {
+            ...editingEntryDraft,
+            amount: round2(amt),
+            date: dt,
+            salaryPct: salP,
+            salaryAmount: round2((amt * salP) / 100),
+            resultPct: resP,
+            resultAmount: round2((amt * resP) / 100),
+            extraBoxes,
+            note
+          };
+        }
+        editingEntryDraft = null;
+        document.getElementById('editEntryModal').classList.remove('open');
+        showToast('success', 'Entry updated.');
+        renderAll();
+      });
+
+      ['closeEditModalBtn', 'cancelEditModalBtn'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', () => {
+          editingEntryDraft = null;
+          document.getElementById('editEntryModal').classList.remove('open');
+        });
+      });
+
+      // Share Button (Android Native Share Sheet + clean modal fallback)
+      document.getElementById('shareBtn').addEventListener('click', async () => {
+        const m = activeMember();
+        if (!m) return;
+        const entries = m.entries.filter((e) => e.date === state.selectedDate);
+        if (entries.length === 0) {
+          showToast('error', 'No entries saved for this date.');
+          return;
+        }
+        const totAmt = entries.reduce((s, e) => s + e.amount, 0);
+        const totSal = entries.reduce((s, e) => s + e.salaryAmount, 0);
+        const totRes = entries.reduce((s, e) => s + e.resultAmount, 0);
+        const lines = [
+          'ProCalc Summary',
+          'Member: ' + m.name,
+          'Date: ' + fmtDate(state.selectedDate) + ' (' + state.selectedDate + ')',
+          'Entries: ' + entries.length,
+          '-----------------------------',
+          'Total Amount: ' + fmtNum(totAmt),
+          'Total Salary: ' + fmtNum(totSal),
+          'Total Result: ' + fmtNum(totRes),
+          '-----------------------------'
+        ];
+        entries.forEach((e, i) => {
+          let row = (i + 1) + '. ' + fmtNum(e.amount) + ' -> Salary ' + fmtPct(e.salaryPct) + '% (' + fmtNum(e.salaryAmount) + ') | Result ' + fmtPct(e.resultPct) + '% (' + fmtNum(e.resultAmount) + ')';
+          if (e.extraBoxes && e.extraBoxes.length) {
+            row += ' | ' + e.extraBoxes.map((b) => b.name + ' ' + fmtPct(b.percentage) + '% (' + fmtNum(b.amount) + ')').join(' | ');
+          }
+          if (e.note) row += ' - Note: ' + e.note;
+          lines.push(row);
+        });
+        const text = lines.join('\n');
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'ProCalc - ' + m.name, text });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        document.getElementById('shareModalContent').textContent = text;
+        document.getElementById('shareModal').classList.add('open');
+      });
+
+      ['closeShareModalBtn', 'doneShareModalBtn'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', () => {
+          document.getElementById('shareModal').classList.remove('open');
+        });
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
